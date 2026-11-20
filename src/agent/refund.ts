@@ -11,6 +11,10 @@ const desSchema = z.object({
   decision:z.boolean().describe("是否退款决策"),
 })
 
+const outputSchema = z.object({
+  messages:z.string().describe("退款结果"),
+})
+
 
 
 const approveMiddleware = createMiddleware({
@@ -27,12 +31,13 @@ const approveMiddleware = createMiddleware({
 
 const refundAgent = createAgent({
   model:new ChatDeepSeek({
-    model:"deepseek-flash",
+    model:process.env.DEEPSEEK_MODEL_SUPVISOR,
     apiKey:process.env.DEEPSEEK_API_KEY,
   }),
   tools:[orderTool,refundTool],
   systemPrompt:"你负责退款流程，先根据用户的给出的订单id查询订单状态，然后改变该订单状态为refunding，若无订单或者订单状态已经为refunding，则告知用户，必须调用refundTool确认退款,不要暴露原始数据",
-  middleware:[approveMiddleware]
+  middleware:[approveMiddleware],
+  responseFormat:outputSchema,
 })
 
 

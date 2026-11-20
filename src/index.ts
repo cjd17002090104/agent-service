@@ -4,7 +4,7 @@ import { Hono } from 'hono'
 import { streamSSE } from 'hono/streaming'
 import { cors } from 'hono/cors'
 import graph from './graph.ts'
-import {Command} from "@langchain/langgraph"
+import {Command,GraphInterrupt} from "@langchain/langgraph"
 
 
 const app = new Hono()
@@ -51,16 +51,18 @@ async function streamEvents(events:any,stream:any){
     for await(const chunk of events ){
     // const [msg] =  event as [{contentBlocks?: Array<{ type: string; text?: string }> }]
       
-    const [msg] = chunk as [{ contentBlocks?: Array<{ type: string; text?: string }> }];
-    const text = msg.contentBlocks
-        // ?.filter((b) => b.type == "text")
-        // .map((b) => b.text ?? "")
-        // .join("") ?? "";
-        console.log(msg,1)
-    if (text) await stream.writeSSE({ event: "token", data: text });
+      const [msg] = chunk as [{ contentBlocks?: Array<{ type: string; text?: string }> }];
+      const text = msg.contentBlocks
+          ?.filter((b) => b.type == "text")
+          // .map((b) => b.text ?? "")
+          // .join("") ?? "";
+            console.log(text)
+      if (text) await stream.writeSSE({ event: "token", data: text });
+  
+    }
       await stream.writeSSE({ event: "done", data: "" });
-  }
   }catch(err){
+    console.log(123)
     console.log(err)
   }
 

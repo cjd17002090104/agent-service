@@ -1,4 +1,4 @@
-import {StateSchema,MessagesValue,MemorySaver, type GraphNode,StateGraph,type ConditionalEdgeRouter ,START,END} from "@langchain/langgraph"
+import {StateSchema,MessagesValue,MemorySaver, type GraphNode,StateGraph,type ConditionalEdgeRouter ,START,END,GraphInterrupt} from "@langchain/langgraph"
 import supervisorModel from "./agent/supervisor.ts"
 import orderAgent from "./agent/order.ts"
 import techAgent from "./agent/tech.ts"
@@ -22,14 +22,22 @@ const route:GraphNode<typeof state> = async (state)=>{
     const res = await supervisorModel.invoke({
         messages:state.messages,
     })
-    return {messages:state.messages,category:res.type}
+    return {category:res.type}
 }
 
 const runAgent = async (agent:typeof techAgent,state: State)=>{
-  const res = await agent.invoke({
-    messages:state.messages,
-  })
-  return {messages:res.messages.slice(state.messages.length)}
+  try{
+    const res = await agent.invoke({
+      messages:state.messages,
+    })
+    return {messages:res.messages.slice(state.messages.length)}
+  }catch(err){
+
+    if (err instanceof GraphInterrupt) {
+      throw 'interrupt'
+    }
+    throw err
+  }
 }
 
 const agent = new StateGraph(state)
