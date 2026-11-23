@@ -88,21 +88,23 @@
               } 
          
             }
-            dataStr.data
+            console.log(dataStr)
+            
             if(!dataStr.data){
               continue
             }
-            
+                  console.log(eventName)
             // 处理不同类型的事件
             if (eventName === "message") {
               dataStr.data.filter(msg=>msg.type=="human"||msg.type=="ai").map(msg=>{
                 log((msg.type=="human"?"我: ":"AI: ") + msg.content);
               })
             } 
+      
             else if (eventName === "interrupt") {
               // 如果后端发来了 interrupt 事件，弹出审批按钮
-              log("【系统】拦截到中断事件: " + dataStr.data[0].question);
-              interrputId=dataStr.data[0].id;
+              log("【系统】拦截到中断事件: " + dataStr.data.question);
+              interrputId=dataStr.data.id;
               approvalEl.style.display = "block";
             }
           }

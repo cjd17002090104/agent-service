@@ -26,18 +26,10 @@ const route:GraphNode<typeof state> = async (state)=>{
 }
 
 const runAgent = async (agent:typeof techAgent,state: State)=>{
-  try{
-    const res = await agent.invoke({
+  const res = await agent.invoke({
       messages:state.messages,
     })
-    return {messages:res.messages.slice(state.messages.length)}
-  }catch(err){
-
-    if (err instanceof GraphInterrupt) {
-      throw 'interrupt'
-    }
-    throw err
-  }
+  return {messages:res.messages.slice(state.messages.length)}
 }
 
 const agent = new StateGraph(state)

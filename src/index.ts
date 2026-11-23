@@ -21,7 +21,7 @@ app.post('/:thread_id', async (c) => {
       configurable: {
       thread_id
     },
-    streamMode: "messages"
+    streamMode: ["messages","updates"]
     })
     type a=typeof events
 
@@ -47,23 +47,32 @@ app.post('/:thread_id/approve', async (c) => {
 })
 
 async function streamEvents(events:any,stream:any){
-  try {
-    for await(const chunk of events ){
+   for await(const chunk of events ){
     // const [msg] =  event as [{contentBlocks?: Array<{ type: string; text?: string }> }]
       
-      const [msg] = chunk as [{ contentBlocks?: Array<{ type: string; text?: string }> }];
-      const text = msg.contentBlocks
-          ?.filter((b) => b.type == "text")
-          // .map((b) => b.text ?? "")
-          // .join("") ?? "";
-            console.log(text)
-      if (text) await stream.writeSSE({ event: "token", data: text });
-  
-    }
-      await stream.writeSSE({ event: "done", data: "" });
-  }catch(err){
-    console.log(123)
-    console.log(err)
+    // const [type,[msg]] = chunk as [ string,[{ contentBlocks?: Array<{ type: string; text?: string }> }]];
+    // const text = msg.contentBlocks
+        // ?.filter((b) => b.type == "text")
+        // .map((b) => b.text ?? "")
+        // .join("") ?? "";
+          console.log(chunk)
+          if(chunk[0]=='updates'&&chunk[1].__interrupt__){
+            const interruptData=chunk[1].__interrupt__[0]
+            console.log(interruptData)
+            await stream.writeSSE({ event: "interrupt", data:JSON.stringify({data:interruptData.value}) });
+          }
+          // if(chunk[0]=='messages'){
+          //   const [msg] = chunk[1]
+          //   const text = (msg.contentBlocks as Array<{ type: string; text?: string }>)
+          //   ?.filter((b) => b.type == "text")
+          //   .map((b) => b.text ?? "")
+          //   .join("") ?? "";
+          //   if(text){
+          //               await stream.writeSSE({ event: "message", content:  text});
+          //     }
+          
+    // if (text) await stream.writeSSE({ event: "token", data: text });
+
   }
 
   
