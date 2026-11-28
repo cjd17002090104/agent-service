@@ -80,30 +80,22 @@
             let dataStr = "";
 
             const blockLines = block.split("\n");
+            const dataLines = [];
             for (const line of blockLines) {
               if (line.startsWith("event: ")) eventName = line.slice(7);
-              if (line.startsWith("data: ")){
-                   dataStr = line.slice(6);
-                   dataStr=JSON.parse(dataStr)
-              } 
-         
+              if (line.startsWith("data:")) dataLines.push(line.slice(5).replace(/^ /, ""));
             }
-            console.log(dataStr)
+            dataStr = dataLines.join("\n");
             
-            if(!dataStr.data){
-              continue
-            }
-                  console.log(eventName)
             // 处理不同类型的事件
             if (eventName === "message") {
-              dataStr.data.filter(msg=>msg.type=="human"||msg.type=="ai").map(msg=>{
-                log((msg.type=="human"?"我: ":"AI: ") + msg.content);
-              })
+              log(dataStr)
             } 
       
             else if (eventName === "interrupt") {
+                dataStr=JSON.parse(dataStr)
               // 如果后端发来了 interrupt 事件，弹出审批按钮
-              log("【系统】拦截到中断事件: " + dataStr.data.question);
+              log("【系统】拦截到中断事件: " + dataStr.data.value.question);
               interrputId=dataStr.data.id;
               approvalEl.style.display = "block";
             }
